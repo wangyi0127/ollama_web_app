@@ -5,7 +5,6 @@ import sqlite3
 import zipfile
 from contextlib import closing
 from http.server import BaseHTTPRequestHandler
-from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.parse import unquote, urlsplit
 from urllib.request import Request, urlopen
@@ -13,11 +12,10 @@ from xml.etree import ElementTree
 
 from openai import OpenAIError
 
-from .attachments import extract_attachment_text
+from .attachments import attachment_mime_type, extract_attachment_text
 from .auth import AuthMixin
 from .chats import ChatsMixin
 from .config import (
-    ATTACHMENT_TYPES,
     CSS_FILE,
     JS_FILE,
     MAX_ATTACHMENT_BYTES,
@@ -195,13 +193,6 @@ class OllamaOpenAIHandler(
             if not filename or len(filename) > 200 or any(ord(char) < 32 for char in filename):
                 self._send_json(400, {"error": "附件名称无效。"})
                 return
-            mime_type = ATTACHMENT_TYPES.get(Path(filename).suffix.lower())
-            if mime_type is None:
-                self._send_json(
-                    400,
-                    {"error": f"不支持 {filename}。请上传图片、PDF 或 DOCX/XLSX/PPTX 文件。"},
-                )
-                return
             try:
                 data = base64.b64decode(encoded_data, validate=True)
             except (binascii.Error, ValueError):
@@ -220,13 +211,18 @@ class OllamaOpenAIHandler(
             attachments.append(
                 {
                     "name": filename,
-                    "mime_type": mime_type,
+                    "mime_type": attachment_mime_type(filename),
                     "data": data,
                     "encoded_data": encoded_data,
                 }
             )
 
-        if attachments:
+        image_attachments = [
+            attachment
+            for attachment in attachments
+            if attachment["mime_type"].startswith("image/")
+        ]
+        if image_attachments:
             try:
                 capabilities = self._get_model_capabilities(model.strip())
             except (HTTPError, URLError, TimeoutError, OSError, ValueError, TypeError) as exc:
@@ -237,10 +233,8 @@ class OllamaOpenAIHandler(
                 return
 
         document_parts = []
-        image_attachments = []
         for attachment in attachments:
             if attachment["mime_type"].startswith("image/"):
-                image_attachments.append(attachment)
                 continue
             try:
                 document_parts.append(

@@ -16,18 +16,6 @@ MAX_ATTACHMENT_TEXT_CHARS = 100_000
 MAX_OFFICE_ARCHIVE_BYTES = 40_000_000
 MAX_OFFICE_XML_BYTES = 5_000_000
 
-ATTACHMENT_TYPES = {
-    ".png": "image/png",
-    ".jpg": "image/jpeg",
-    ".jpeg": "image/jpeg",
-    ".webp": "image/webp",
-    ".txt": "text/plain",
-    ".pdf": "application/pdf",
-    ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-    ".pptx": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
-    ".xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-}
-
 SESSION_COOKIE = "ollama_session"
 SESSION_TTL_SECONDS = 30 * 24 * 60 * 60
 PASSWORD_HASH_ITERATIONS = 600_000

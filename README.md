@@ -23,7 +23,7 @@ python -m pip install -r requirements.txt
 - `auth.py`：注册、登录和会话认证。
 - `chats.py`：聊天记录读写。
 - `database.py`：SQLite 初始化与迁移。
-- `attachments.py`：PDF、Office 文档解析。
+- `attachments.py`：任意扩展名的文本文件、PDF 和 Office 文档解析。
 - `config.py`：路径和应用配置。
 - `static/openai_chat.html`：网页结构。
 - `static/styles.css`：网页样式与浅色/暗黑主题。

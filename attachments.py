@@ -1,12 +1,17 @@
 import re
 import zipfile
 from io import BytesIO
+from mimetypes import guess_type
 from xml.etree import ElementTree
 
 from pypdf import PdfReader
 from pypdf.errors import PyPdfError
 
 from .config import MAX_OFFICE_ARCHIVE_BYTES, MAX_OFFICE_XML_BYTES
+
+
+def attachment_mime_type(filename):
+    return guess_type(filename)[0] or "application/octet-stream"
 
 
 def _read_office_xml(archive, member_name):
@@ -106,31 +111,28 @@ def _extract_office_text(filename, data):
 
 
 def extract_attachment_text(filename, data):
-    if filename.lower().endswith(".txt"):
+    suffix = filename.lower().rsplit(".", 1)[-1] if "." in filename else ""
+    if suffix in {"pdf", "docx", "pptx", "xlsx"}:
         try:
-            text = data.decode("utf-8-sig")
-        except UnicodeDecodeError as exc:
-            raise ValueError(f"无法读取 TXT 文件：{exc}") from exc
-        if not text.strip():
-            raise ValueError("TXT 文件内容为空。")
-        return text
-
-    if filename.lower().endswith(".pdf"):
-        try:
-            reader = PdfReader(BytesIO(data), strict=False)
-            if reader.is_encrypted:
-                raise ValueError("PDF 已加密，无法读取。")
-            text = "\n".join(page.extract_text() or "" for page in reader.pages)
+            if suffix == "pdf":
+                reader = PdfReader(BytesIO(data), strict=False)
+                if reader.is_encrypted:
+                    raise ValueError("PDF 已加密，无法读取。")
+                text = "\n".join(page.extract_text() or "" for page in reader.pages)
+            else:
+                text = _extract_office_text(filename, data)
         except (PyPdfError, ValueError, EOFError) as exc:
-            raise ValueError(f"无法读取 PDF：{exc}") from exc
+            raise ValueError(f"无法读取文档：{exc}") from exc
+        except (KeyError, zipfile.BadZipFile, ElementTree.ParseError) as exc:
+            raise ValueError(f"无法读取 Office 文档：{exc}") from exc
         if not text.strip():
-            raise ValueError("PDF 中没有可提取的文本（扫描版 PDF 暂不支持 OCR）。")
+            raise ValueError("文档中没有可提取的文本（扫描版 PDF 暂不支持 OCR）。")
         return text
 
     try:
-        text = _extract_office_text(filename, data)
-    except (KeyError, zipfile.BadZipFile, ElementTree.ParseError) as exc:
-        raise ValueError(f"无法读取 Office 文档：{exc}") from exc
+        text = data.decode("utf-8-sig")
+    except UnicodeDecodeError as exc:
+        raise ValueError(f"无法将 {filename} 作为 UTF-8 文本读取：{exc}") from exc
     if not text.strip():
-        raise ValueError("文档中没有可提取的文本。")
+        raise ValueError(f"{filename} 文件内容为空。")
     return text

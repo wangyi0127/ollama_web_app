@@ -30,7 +30,7 @@
     let busy = false;
     let authMode = "login";
     let selectedFiles = [];
-    const modelCapabilities = new Map();
+
 
     function setTheme(theme) {
       const isDark = theme === "dark";
@@ -159,14 +159,9 @@
         const models = Array.isArray(payload.models) ? payload.models : [];
         modelSelect.replaceChildren();
         modelList.replaceChildren();
-        modelCapabilities.clear();
         for (const model of models) {
           const name = model.name || model.model;
           if (!name) continue;
-          modelCapabilities.set(
-            name,
-            Array.isArray(model.capabilities) ? model.capabilities : [],
-          );
           modelSelect.add(new Option(displayName(name), name));
           const item = document.createElement("div");
           item.className = "model-item";
@@ -207,11 +202,7 @@
       for (const item of modelList.children) {
         item.classList.toggle("active", item.dataset.model === modelSelect.value);
       }
-      const supportsVision = modelCapabilities.get(modelSelect.value)?.includes("vision") || false;
-      attachmentButton.hidden = !supportsVision;
-      if (!supportsVision && selectedFiles.length) {
-        clearAttachments();
-      }
+      attachmentButton.hidden = false;
     }
 
     function renderAttachments() {

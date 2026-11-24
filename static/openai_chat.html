@@ -99,7 +99,7 @@
         <div class="composer-wrap">
           <div class="error-banner" id="sendError" role="alert" hidden></div>
           <div class="composer">
-            <input id="attachmentInput" type="file" accept="image/png,image/jpeg,image/webp,.txt,.pdf,.docx,.pptx,.xlsx" multiple hidden>
+            <input id="attachmentInput" type="file" multiple hidden>
             <form class="composer-input" id="chatForm">
               <div class="attachment-toolbar">
                 <button class="attachment-button" id="attachmentButton" type="button" title="上传附件" aria-label="上传附件" hidden>＋</button>
@@ -111,7 +111,7 @@
               </div>
             </form>
           </div>
-          <p class="hint">Enter 发送 · Shift + Enter 换行 · 支持图片、TXT、PDF、DOCX、XLSX、PPTX（最多 5 个，单个 10 MB、合计 20 MB）</p>
+          <p class="hint">Enter 发送 · Shift + Enter 换行 · 支持常见文件类型；图片需要支持 vision 的模型（最多 5 个，单个 10 MB、合计 20 MB）</p>
         </div>
       </section>
     </main>
