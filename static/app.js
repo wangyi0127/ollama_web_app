@@ -515,9 +515,9 @@
     attachmentInput.addEventListener("change", () => {
       const incoming = [...attachmentInput.files];
       attachmentInput.value = "";
-      const supportedExtensions = /\.(png|jpe?g|webp|txt|pdf|docx|pptx|xlsx)$/i;
+      const supportedExtensions = /\.(png|jpe?g|webp|txt|log|syslog|out|err|dmesg|json|csv|pdf|docx|pptx|xlsx|zip|tar|gz|tgz|bz2|xz|pcap|pcapng|cap|php|phtml|java|c|h|cc|hh|cpp|cxx|hpp|hxx|cs|go|py|pyw|pyi|js|jsx|mjs|cjs|ts|tsx|html|htm|css|scss|vue|xml|yaml|yml|sql|rb|rs|swift|kt|kts|dart|lua|pl|r|scala|sh|bash|ps1|bat|cmd|vbs|command|exe|dll|sys|scr|com|msi|msix|appx|appxbundle|msixbundle|elf|so|appimage|run|bin|dylib|dmg|pkg|apk|aab|ipa|dex|odex|oat|jar|class|wasm|deb|rpm|snap|flatpak)$/i;
       if (incoming.some((file) => !supportedExtensions.test(file.name))) {
-        showError(sendError, "附件格式不支持，请选择图片、TXT、PDF、DOCX、XLSX 或 PPTX 文件。");
+        showError(sendError, "附件格式不支持，请选择图片、文档、系统日志、常见代码文件、可执行文件或压缩包。");
         return;
       }
       if (incoming.some((file) => file.size > 10_000_000)) {

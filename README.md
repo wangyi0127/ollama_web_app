@@ -23,7 +23,7 @@ python -m pip install -r requirements.txt
 - `auth.py`：注册、登录和会话认证。
 - `chats.py`：聊天记录读写。
 - `database.py`：SQLite 初始化与迁移。
-- `attachments.py`：任意扩展名的文本文件、PDF 和 Office 文档解析。
+- `attachments.py`：代码/文本日志、PDF/Office 文档、ZIP/TAR/GZIP 等压缩包，以及 PCAP/PCAPNG 和常见可执行二进制文件的静态摘要。
 - `config.py`：路径和应用配置。
 - `static/openai_chat.html`：网页结构。
 - `static/styles.css`：网页样式与浅色/暗黑主题。
@@ -31,6 +31,15 @@ python -m pip install -r requirements.txt
 
 默认监听 `127.0.0.1:8000`，可通过 `--host`、`--port` 和 `--ollama-url`
 调整，也支持 `OLLAMA_WEB_HOST`、`OLLAMA_WEB_PORT` 和 `OLLAMA_URL` 环境变量。
+
+聊天附件支持常见文本系统日志（如 `.log`、`.syslog`）、ZIP/TAR/GZIP/BZIP2/XZ
+压缩文件，以及 `.pcap`、`.pcapng`、`.cap` 流量抓包。压缩包仅提取其中的文本日志和抓包文件；
+抓包会整理为最多 2,000 条数据包的协议、地址和端口摘要。单个附件仍限制为 10 MB，
+压缩内容限制为 40 MB，提取文本限制为 100,000 个字符。
+
+也支持 PHP、Java、C/C++、C#、Go、Python、JavaScript/TypeScript、HTML/CSS 等常见源码和脚本文件。
+Windows、Linux、macOS 及 Android 的常见可执行文件/程序包（如 PE、ELF、Mach-O、APK、JAR）
+不会被运行；模型接收的是格式识别、有限的程序包目录和最多 100 条可打印字符串摘要。
 
 ## git操作
 

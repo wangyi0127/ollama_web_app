@@ -99,7 +99,7 @@
         <div class="composer-wrap">
           <div class="error-banner" id="sendError" role="alert" hidden></div>
           <div class="composer">
-            <input id="attachmentInput" type="file" multiple hidden>
+            <input id="attachmentInput" type="file" accept=".png,.jpg,.jpeg,.webp,.txt,.log,.syslog,.out,.err,.dmesg,.json,.csv,.pdf,.docx,.pptx,.xlsx,.zip,.tar,.gz,.tgz,.bz2,.xz,.pcap,.pcapng,.cap,.php,.phtml,.java,.c,.h,.cc,.hh,.cpp,.cxx,.hpp,.hxx,.cs,.go,.py,.pyw,.pyi,.js,.jsx,.mjs,.cjs,.ts,.tsx,.html,.htm,.css,.scss,.vue,.xml,.yaml,.yml,.sql,.rb,.rs,.swift,.kt,.kts,.dart,.lua,.pl,.r,.scala,.sh,.bash,.ps1,.bat,.cmd,.vbs,.command,.exe,.dll,.sys,.scr,.com,.msi,.msix,.appx,.appxbundle,.msixbundle,.elf,.so,.appimage,.run,.bin,.dylib,.dmg,.pkg,.apk,.aab,.ipa,.dex,.odex,.oat,.jar,.class,.wasm,.deb,.rpm,.snap,.flatpak" multiple hidden>
             <form class="composer-input" id="chatForm">
               <div class="attachment-toolbar">
                 <button class="attachment-button" id="attachmentButton" type="button" title="上传附件" aria-label="上传附件" hidden>＋</button>
@@ -111,7 +111,7 @@
               </div>
             </form>
           </div>
-          <p class="hint">Enter 发送 · Shift + Enter 换行 · 支持常见文件类型；图片需要支持 vision 的模型（最多 5 个，单个 10 MB、合计 20 MB）</p>
+          <p class="hint">Enter 发送 · Shift + Enter 换行 · 支持文档、系统日志、代码、压缩包、PCAP/PCAPNG 及常见系统可执行文件；二进制仅作静态摘要，不会执行。图片需要支持 vision 的模型（最多 5 个，单个 10 MB、合计 20 MB）</p>
         </div>
       </section>
     </main>
