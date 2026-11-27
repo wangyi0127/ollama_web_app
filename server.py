@@ -5,13 +5,16 @@ import sqlite3
 import zipfile
 from contextlib import closing
 from http.server import BaseHTTPRequestHandler
+from itertools import chain
 from urllib.error import HTTPError, URLError
 from urllib.parse import unquote, urlsplit
 from urllib.request import Request, urlopen
 from xml.etree import ElementTree
 
-from openai import OpenAIError
+from langgraph.graph.state import CompiledStateGraph
+from openai import OpenAI, OpenAIError
 
+from .agent_flow import ChatState
 from .attachments import attachment_mime_type, extract_attachment_text
 from .auth import AuthMixin
 from .chats import ChatsMixin
@@ -34,7 +37,8 @@ class OllamaOpenAIHandler(
     BaseHTTPRequestHandler,
 ):
     ollama_url = "http://127.0.0.1:11434"
-    client = None
+    client: OpenAI | None = None
+    chat_graph: CompiledStateGraph[ChatState, None, ChatState, ChatState] | None = None
     protocol_version = "HTTP/1.0"
     server_version = "OllamaOpenAIWeb/1.0"
 
@@ -328,16 +332,22 @@ class OllamaOpenAIHandler(
             ],
             {"role": "user", "content": user_model_content},
         ]
+        chat_graph = self.chat_graph
+        if chat_graph is None:
+            self._send_json(500, {"error": "LangGraph 聊天流程尚未初始化。"})
+            return
         try:
-            stream = self.client.chat.completions.create(
-                model=model.strip(),
-                messages=sdk_messages,
-                stream=True,
+            stream = iter(
+                chat_graph.stream(
+                    {"model": model.strip(), "messages": sdk_messages},
+                    stream_mode="custom",
+                )
             )
+            first_event = next(stream, None)
         except OpenAIError as exc:
             self._send_json(
                 502,
-                {"error": f"OpenAI SDK 调用 Ollama 失败：{self._format_openai_error(exc)}"},
+                {"error": f"LangGraph 调用 Ollama 失败：{self._format_openai_error(exc)}"},
             )
             return
 
@@ -352,10 +362,8 @@ class OllamaOpenAIHandler(
         stream_error = None
         client_disconnected = False
         try:
-            for chunk in stream:
-                if not chunk.choices:
-                    continue
-                content = chunk.choices[0].delta.content
+            for event in chain((first_event,), stream):
+                content = event.get("content") if isinstance(event, dict) else None
                 if content:
                     answer_parts.append(content)
                     self._write_event({"content": content})

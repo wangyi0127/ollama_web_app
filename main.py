@@ -4,6 +4,7 @@ from http.server import ThreadingHTTPServer
 
 from openai import OpenAI
 
+from .agent_flow import build_chat_graph
 from .database import initialize_database
 from .server import OllamaOpenAIHandler
 
@@ -31,12 +32,14 @@ def main():
     args = parser.parse_args()
     OllamaOpenAIHandler.ollama_url = args.ollama_url.rstrip("/")
     initialize_database()
-    OllamaOpenAIHandler.client = OpenAI(
+    client = OpenAI(
         base_url=f"{OllamaOpenAIHandler.ollama_url}/v1",
         api_key="ollama",
         timeout=300,
         max_retries=2,
     )
+    OllamaOpenAIHandler.client = client
+    OllamaOpenAIHandler.chat_graph = build_chat_graph(client)
 
     try:
         server = ThreadingHTTPServer((args.host, args.port), OllamaOpenAIHandler)
@@ -50,4 +53,4 @@ def main():
         print("\n正在关闭网页服务。", flush=True)
     finally:
         server.server_close()
-        OllamaOpenAIHandler.client.close()
+        client.close()

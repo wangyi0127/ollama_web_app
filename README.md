@@ -15,11 +15,14 @@ python -m pip install -r requirements.txt
 ```
 
 网页应用通过 Ollama HTTP API 工作，不需要在本机安装 PyTorch 或 CUDA。
+当前 LangGraph 图负责模型生成与流式输出；附件解析、聊天记录和现有网页 API 保持原样，
+后续可在图中逐步增加分类、工具调用或人工确认节点。
 
 ## 模块
 
 - `main.py`、`__main__.py`：命令行参数和服务启动。
 - `server.py`：HTTP 路由、聊天请求及 Ollama 接口。
+- `agent_flow.py`：LangGraph 聊天流程入口；通过自定义流事件保持 Ollama 回复的逐 token SSE 输出。
 - `auth.py`：注册、登录和会话认证。
 - `chats.py`：聊天记录读写。
 - `database.py`：SQLite 初始化与迁移。
